@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>BMI App Pro</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    color: white;
+}
+
+.container {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 20px;
+    width: 340px;
+    margin: 40px auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    margin: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px 25px;
+    background: #6c5ce7;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #4834d4;
+    transform: scale(1.05);
+}
+
+#result, #advice, #diet, #last {
+    margin-top: 10px;
+    transition: 0.5s;
+}
+
+.error {
+    color: red;
+}
+
+/* Avatar */
+#avatar {
+    margin: 15px auto;
+    width: 120px;
+}
+
+.head {
+    width: 50px;
+    height: 50px;
+    background: #f1c27d;
+    border-radius: 50%;
+    margin: auto;
+}
+
+.body {
+    width: 80px;
+    height: 120px;
+    background: #00b894;
+    margin: auto;
+    border-radius: 20px;
+    transition: 0.5s;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>حاسبة BMI الذكية</h2>
+
+<input type="number" id="height" placeholder="الطول (سم)">
+<input type="number" id="weight" placeholder="الوزن (كغ)">
+
+<button onclick="calculateBMI()">احسب</button>
+
+<div id="result"></div>
+<div id="advice"></div>
+<div id="diet"></div>
+
+<div id="avatar">
+    <div class="head"></div>
+    <div class="body"></div>
+</div>
+
+<p id="last"></p>
+
+</div>
+
+<script>
+function calculateBMI() {
+
+    let h = document.getElementById("height").value;
+    let w = document.getElementById("weight").value;
+
+    let result = document.getElementById("result");
+    let advice = document.getElementById("advice");
+    let dietBox = document.getElementById("diet");
+    let body = document.querySelector(".body");
+
+    result.style.opacity = 0;
+
+    // validation
+    if (h === "" || w === "" || isNaN(h) || isNaN(w)) {
+        result.innerHTML = "<span class='error'>⚠️ أدخل القيم بشكل صحيح</span>";
+        result.style.opacity = 1;
+        return;
+    }
+
+    if (h < 50 || h > 250 || w < 20 || w > 300) {
+        result.innerHTML = "<span class='error'>⚠️ قيم غير منطقية</span>";
+        result.style.opacity = 1;
+        return;
+    }
+
+    let height = h / 100;
+    let bmi = w / (height * height);
+
+    let status = "";
+    let tip = "";
+    let diet = "";
+
+    if (bmi < 18.5) {
+        status = "نحيف";
+        tip = "💡 زيد في السعرات والغذاء";
+        diet = `
+        🍳 فطور: بيض + خبز + حليب  
+        🍗 غداء: دجاج + أرز  
+        🍌 عشاء: فواكه + زبادي
+        `;
+        body.style.width = "60px";
+        body.style.background = "#74b9ff";
+    } 
+    else if (bmi < 25) {
+        status = "طبيعي";
+        tip = "✅ ممتاز! حافظ على نمطك";
+        diet = `
+        🥗 فطور: شوفان + فواكه  
+        🍲 غداء: بروتين + خضر  
+        🥛 عشاء: خفيف
+        `;
+        body.style.width = "80px";
+        body.style.background = "#00b894";
+    } 
+    else if (bmi < 30) {
+        status = "وزن زائد";
+        tip = "⚠️ قلل السكر وزيد الرياضة";
+        diet = `
+        ☕ فطور: قهوة بدون سكر + بيض  
+        🥗 غداء: سلطة + بروتين  
+        🍎 عشاء: فواكه
+        `;
+        body.style.width = "95px";
+        body.style.background = "#fdcb6e";
+    } 
+    else {
+        status = "سمنة";
+        tip = "🚨 لازم نظام غذائي ورياضي";
+        diet = `
+        🥗 فطور: تفاح + شاي  
+        🍲 غداء: خضر + دجاج  
+        🚫 عشاء: خفيف جداً
+        `;
+        body.style.width = "110px";
+        body.style.background = "#d63031";
+    }
+
+    // عرض النتائج
+    result.innerHTML = `
+        <div>BMI: <b>${bmi.toFixed(2)}</b></div>
+        <div>الحالة: <b>${status}</b></div>
+    `;
+
+    advice.innerHTML = tip;
+
+    dietBox.innerHTML = "<b>🍽️ دايت مقترح:</b><br>" + diet.replace(/\n/g, "<br>");
+
+    result.style.opacity = 1;
+
+    // animation بسيط
+    body.style.transform = "scale(1.1)";
+    setTimeout(() => body.style.transform = "scale(1)", 300);
+
+    // حفظ في localStorage (مع الحالة)
+    let data = {
+        bmi: bmi.toFixed(2),
+        status: status
+    };
+
+    localStorage.setItem("lastBMI", JSON.stringify(data));
+
+    document.getElementById("last").innerHTML =
+        `آخر نتيجة: ${data.bmi} (${data.status})`;
+}
+
+// عند فتح الصفحة
+window.onload = function () {
+    let last = JSON.parse(localStorage.getItem("lastBMI"));
+    if (last) {
+        document.getElementById("last").innerHTML =
+            `آخر نتيجة: ${last.bmi} (${last.status})`;
+    }
+};
+</script>
+
+</body>
+</html>
